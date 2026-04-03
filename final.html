@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тест входа</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <h1>Тест входа через Google</h1>
+    <button id="loginBtn">Войти через Google</button>
+    <div id="result"></div>
+
+    <script>
+        const MY_URL = 'https://gptbqzvbeehcmrijdxlz.supabase.co';
+        const MY_KEY = 'sb_publishable_xBXWyJ7XEGgE9104I3e0Mg_6qZsHmv9';
+        const sb = window.supabase.createClient(MY_URL, MY_KEY);
+        
+        document.getElementById('loginBtn').onclick = async function() {
+            document.getElementById('result').innerHTML = 'Открываю окно входа...';
+            const { error } = await sb.auth.signInWithOAuth({
+                provider: 'google',
+                options: { redirectTo: window.location.href.split('#')[0] }
+            });
+            if (error) {
+                document.getElementById('result').innerHTML = 'Ошибка: ' + error.message;
+            }
+        };
+        
+        sb.auth.getSession().then(({ data }) => {
+            if (data.session) {
+                document.getElementById('result').innerHTML = '✅ Уже вошли! Email: ' + data.session.user.email;
+            }
+        });
+    </script>
+</body>
+</html>
